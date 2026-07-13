@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f0f4ff;--surface:#ffffff;--surface2:#f8faff;
+      --border:rgba(99,102,241,0.1);--border2:rgba(99,102,241,0.18);
+      --blue:#2563eb;--text:#0f172a;--text2:#1e293b;
+      --muted:#64748b;--muted2:#94a3b8;
+      --shadow:0 1px 3px rgba(15,23,42,0.08),0 4px 16px rgba(15,23,42,0.05);
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* LOGIN */
+    #login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;
+      background:radial-gradient(ellipse at 50% 0%,rgba(37,99,235,0.06) 0%,transparent 60%),var(--bg)}
+    .login-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;
+      padding:2.5rem;width:100%;max-width:380px;
+      box-shadow:0 8px 32px rgba(37,99,235,0.1),var(--shadow)}
+    .login-logo{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:.3rem}
+    .login-logo span{background:linear-gradient(135deg,#2563eb,#0891b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .login-sub{font-size:.82rem;color:var(--muted);margin-bottom:2rem;font-weight:500}
+    .lf{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+    .lf label{font-size:.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+    .lf input{background:var(--surface2);border:1.5px solid rgba(99,102,241,0.15);border-radius:9px;
+      color:var(--text);padding:.65rem .9rem;font-size:.88rem;font-family:'Inter',sans-serif;
+      outline:none;width:100%;transition:border-color .18s,box-shadow .18s}
+    .lf input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.1);background:var(--surface)}
+    .lf input::placeholder{color:var(--muted2)}
+    .login-btn{width:100%;padding:.8rem;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;
+      border:none;border-radius:10px;font-size:.95rem;font-weight:700;font-family:'Space Grotesk',sans-serif;
+      cursor:pointer;margin-top:.5rem;transition:all .2s;box-shadow:0 4px 12px rgba(37,99,235,0.25)}
+    .login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,0.35)}
+    .login-err{display:none;background:#fef2f2;border:1.5px solid rgba(239,68,68,0.25);color:#dc2626;
+      border-radius:9px;padding:.55rem .85rem;font-size:.8rem;margin-top:.75rem;font-weight:500}
+
+    /* TOPBAR */
+    #dash-page{display:none}
+    .topbar{padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--border2);background:rgba(255,255,255,0.93);
+      backdrop-filter:blur(16px);position:sticky;top:0;z-index:40;
+      box-shadow:0 1px 0 rgba(99,102,241,0.07)}
+    .tb-logo{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800}
+    .tb-logo span{background:linear-gradient(135deg,#2563eb,#0891b2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .tb-right{display:flex;align-items:center;gap:.8rem}
+    .admin-badge{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid rgba(37,99,235,0.2);
+      color:#1d4ed8;font-size:.75rem;font-weight:700;padding:.28rem .75rem;border-radius:7px}
+    .logout-btn{background:#fef2f2;border:1px solid rgba(239,68,68,0.2);color:#dc2626;
+      font-size:.75rem;font-weight:600;padding:.28rem .75rem;border-radius:7px;
+      cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s}
+    .logout-btn:hover{background:#fee2e2;border-color:rgba(239,68,68,0.35)}
+
+    /* DASH BODY */
+    .dash-body{padding:1.5rem;max-width:1040px;margin:0 auto}
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;margin-bottom:1.5rem}
+    .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+      padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+    .stat-box .sb-n{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:800;margin-bottom:.2rem}
+    .stat-box .sb-l{font-size:.73rem;color:var(--muted);font-weight:500}
+
+    /* FILTERS */
+    .filters{display:flex;gap:.6rem;margin-bottom:1.1rem;flex-wrap:wrap;align-items:center}
+    .filter-input{background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;
+      color:var(--text);padding:.5rem .88rem;font-size:.82rem;font-family:'Inter',sans-serif;
+      outline:none;transition:border-color .18s;box-shadow:var(--shadow)}
+    .filter-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.08)}
+    .filter-input::placeholder{color:var(--muted2)}
+    select.filter-input option{background:var(--surface);color:var(--text)}
+    .refresh-btn{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid rgba(37,99,235,0.2);
+      color:#1d4ed8;padding:.5rem .9rem;border-radius:8px;font-size:.8rem;font-weight:600;
+      cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s;
+      display:flex;align-items:center;gap:.35rem;box-shadow:var(--shadow)}
+    .refresh-btn:hover{background:linear-gradient(135deg,#dbeafe,#bfdbfe)}
+
+    /* TABLE */
+    .table-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+      overflow:hidden;overflow-x:auto;box-shadow:var(--shadow)}
+    .table-head{padding:.85rem 1.3rem;border-bottom:1px solid var(--border2);
+      display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+    .table-head span{font-size:.82rem;color:var(--muted);font-weight:500}
+    .table-head strong{font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:620px}
+    thead tr{background:var(--surface2)}
+    th{padding:.65rem 1.1rem;text-align:right;font-size:.7rem;font-weight:700;color:var(--muted2);
+      text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border2)}
+    td{padding:.75rem 1.1rem;border-bottom:1px solid var(--border);color:var(--muted);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#fafbff}
+    td.name-col{color:var(--text);font-weight:600}
+    .status-pill{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .7rem;
+      border-radius:100px;font-size:.71rem;font-weight:700;cursor:pointer;border:1px solid;
+      font-family:'Inter',sans-serif;transition:all .18s;background:none}
+    .s-pending{background:#fffbeb!important;color:#b45309;border-color:rgba(180,83,9,0.2)!important}
+    .s-pending:hover{background:#fef3c7!important}
+    .s-paid{background:#f0fdf4!important;color:#15803d;border-color:rgba(21,128,61,0.2)!important}
+    .s-paid:hover{background:#dcfce7!important}
+    .s-cancelled{background:#fef2f2!important;color:#dc2626;border-color:rgba(220,38,38,0.18)!important}
+    .s-cancelled:hover{background:#fee2e2!important}
+    .course-short{font-size:.74rem;color:var(--muted2)}
+    .price-col{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--text)}
+    .empty-state{text-align:center;padding:3.5rem 1rem;color:var(--muted2);font-size:.9rem}
+
+    .toast{position:fixed;bottom:1rem;right:1rem;background:var(--surface);
+      border:1.5px solid rgba(5,150,105,0.25);color:#059669;padding:.65rem 1.1rem;
+      border-radius:10px;font-size:.82rem;z-index:999;opacity:0;transition:opacity .25s;
+      pointer-events:none;box-shadow:var(--shadow);font-weight:500}
+    .toast.show{opacity:1}
+    .toast.err{border-color:rgba(239,68,68,0.25);color:#dc2626}
+  </style>
+</head>
+<body>
+
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo"><span>Nexus</span> Academy</div>
+    <div class="login-sub">Admin Dashboard — تسجيل الدخول</div>
+    <div class="lf"><label>البريد الإلكتروني</label><input type="email" id="l-email" placeholder="admin@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="lf"><label>كلمة المرور</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+    <div class="login-err" id="l-err">بيانات خاطئة. تحقق من الإيميل وكلمة المرور.</div>
+  </div>
+</div>
+
+<div id="dash-page">
+  <div class="topbar">
+    <div class="tb-logo"><span>Nexus</span> Admin</div>
+    <div class="tb-right">
+      <div class="admin-badge" id="admin-badge">—</div>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> خروج</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="stats-row" id="stats-row"></div>
+    <div class="filters">
+      <input class="filter-input" id="f-search" placeholder="🔍 بحث باسم أو إيميل..." oninput="renderTable()" style="flex:1;min-width:160px">
+      <select class="filter-input" id="f-cat" onchange="renderTable()">
+        <option value="">كل الكورسات</option>
+        <option>Introduction to Programming</option>
+        <option>Front-End Development</option>
+        <option>Angular Development</option>
+        <option>Back-End Development with .NET 8</option>
+        <option>Full Stack Development (.NET 8 + Angular)</option>
+        <option>Networking Fundamentals</option>
+        <option>Linux & Security Fundamentals</option>
+        <option>Network Security</option>
+        <option>Penetration Testing</option>
+      </select>
+      <select class="filter-input" id="f-status" onchange="renderTable()">
+        <option value="">كل الحالات</option>
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="refresh-btn" onclick="loadAll()"><i class="ti ti-refresh"></i> تحديث</button>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <strong>التسجيلات</strong>
+        <span id="count-label">—</span>
+      </div>
+      <div id="table-container">
+        <div class="empty-state">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// API CONFIG — غيّر الرابط بعد رفع الباك على Monster
+const API_BASE = "https://nexusacademy.runasp.net/api";// ============================================================
+
+let token = null;
+let allRegs = [];
+
+// ── Auth ────────────────────────────────────────────────────
+function doLogin(){
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: pass })
+  })
+  .then(async r => { if(!r.ok) throw new Error(); return r.json(); })
+  .then(data => {
+    token = data.token;
+    sessionStorage.setItem('nx_token', token);
+    sessionStorage.setItem('nx_name', data.name);
+    showDash(data.name);
+    loadAll();
+  })
+  .catch(() => { document.getElementById('l-err').style.display = 'block'; });
+}
+
+function doLogout(){
+  token = null;
+  sessionStorage.clear();
+  document.getElementById('dash-page').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-pass').value = '';
+}
+
+function showDash(name){
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('dash-page').style.display = 'block';
+  document.getElementById('admin-badge').textContent = name + ' 👤';
+}
+
+const ah = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
+
+// ── Data loading ────────────────────────────────────────────
+async function loadAll(){
+  try{
+    const [regsRes, statsRes] = await Promise.all([
+      fetch(`${API_BASE}/registrations`, { headers: ah() }),
+      fetch(`${API_BASE}/registrations/stats`, { headers: ah() })
+    ]);
+    if(regsRes.status === 401){ doLogout(); return; }
+    allRegs = await regsRes.json();
+    const stats = await statsRes.json();
+    renderStats(stats);
+    renderTable();
+  }catch{
+    showToast('❌ تعذر الاتصال بالسيرفر', true);
+  }
+}
+
+// ── Stats ───────────────────────────────────────────────────
+function renderStats(s){
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="sb-n" style="color:#0f172a">${s.total}</div><div class="sb-l">إجمالي التسجيلات</div></div>
+    <div class="stat-box"><div class="sb-n" style="color:#15803d">${s.paid}</div><div class="sb-l">تم الدفع</div></div>
+    <div class="stat-box"><div class="sb-n" style="color:#b45309">${s.pending}</div><div class="sb-l">في الانتظار</div></div>
+    <div class="stat-box"><div class="sb-n" style="color:#2563eb;font-size:1.3rem">${s.revenue.toLocaleString('ar-EG')} ج</div><div class="sb-l">إجمالي الإيرادات</div></div>
+  `;
+}
+
+// ── Table ───────────────────────────────────────────────────
+function renderTable(){
+  const search = document.getElementById('f-search').value.toLowerCase();
+  const cat    = document.getElementById('f-cat').value;
+  const status = document.getElementById('f-status').value;
+
+  // .NET API returns camelCase
+  const filtered = allRegs.filter(r => {
+    const ms = !search || (r.firstName+' '+r.lastName+' '+r.email).toLowerCase().includes(search);
+    return ms && (!cat || r.courseName === cat) && (!status || r.status === status);
+  });
+
+  document.getElementById('count-label').textContent = filtered.length + ' متدرب';
+
+  if(!filtered.length){
+    document.getElementById('table-container').innerHTML =
+      '<div class="empty-state"><i class="ti ti-inbox" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.4"></i>لا توجد نتائج</div>';
+    return;
+  }
+
+  const rows = filtered.map(r => {
+    const date = new Date(r.createdAt).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
+    const sc   = r.courseName.length > 30 ? r.courseName.slice(0,30)+'…' : r.courseName;
+    const cls  = r.status==='paid' ? 's-paid' : r.status==='cancelled' ? 's-cancelled' : 's-pending';
+    const lbl  = r.status==='paid' ? '✓ مدفوع' : r.status==='cancelled' ? '✕ ملغي' : '⏳ انتظار';
+    return `<tr>
+      <td class="name-col">${r.firstName} ${r.lastName}</td>
+      <td style="font-size:.76rem">${r.email}</td>
+      <td>${r.phone}</td>
+      <td><div class="course-short">${sc}</div></td>
+      <td class="price-col">${r.price.toLocaleString('ar-EG')} ج</td>
+      <td>${date}</td>
+      <td><button class="status-pill ${cls}" onclick="cycleStatus(${r.id},'${r.status}')">${lbl}</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('table-container').innerHTML = `
+    <table>
+      <thead><tr><th>الاسم</th><th>الإيميل</th><th>الهاتف</th><th>الكورس</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ── Status cycle ────────────────────────────────────────────
+async function cycleStatus(id, cur){
+  const next = { pending:'paid', paid:'cancelled', cancelled:'pending' }[cur] || 'pending';
+  try{
+    const r = await fetch(`${API_BASE}/registrations/${id}/status`, {
+      method: 'PUT', headers: ah(),
+      body: JSON.stringify({ status: next })
+    });
+    if(!r.ok) throw new Error();
+    await loadAll();
+    showToast({ paid:'✓ تم تأكيد الدفع', cancelled:'✕ تم الإلغاء', pending:'↩ رُجع للانتظار' }[next]);
+  }catch{
+    showToast('❌ فشل تحديث الحالة', true);
+  }
+}
+
+function showToast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' err' : '');
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ── Auto-login if token exists ───────────────────────────────
+(function init(){
+  const saved = sessionStorage.getItem('nx_token');
+  const name  = sessionStorage.getItem('nx_name');
+  if(saved){ token = saved; showDash(name||'Admin'); loadAll(); }
+})();
+</script>
+</body>
+</html>
